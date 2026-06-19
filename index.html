@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MorseCode Master - Aprende Código Morse de Forma Interactiva</title>
+    <meta name="description" content="Aprende, practica y traduce código morse con un simulador interactivo de telégrafo, niveles de práctica progresivos y reproductor de sonido en tiempo real.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    <path d="M2 12h20"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>MorseCode <span class="accent-text">Master</span></h1>
+                    <p class="tagline">Domina el lenguaje de los destellos y los tonos</p>
+                </div>
+            </div>
+            
+            <div class="global-controls">
+                <!-- Configuración de Audio Rápida -->
+                <div class="audio-badge" id="audioToggle">
+                    <svg id="volumeIcon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                    <span>Audio Activo</span>
+                </div>
+                <div class="quick-settings">
+                    <button class="settings-btn" id="openSettingsBtn" title="Configuración de sonido">
+                        <svg class="icon animate-spin-hover" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal de Configuración -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Configuración de Tono y Velocidad</h2>
+                <button class="close-btn" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="control-group">
+                    <label for="speedRange">Velocidad: <span id="speedVal">15</span> WPM (Palabras por minuto)</label>
+                    <div class="range-container">
+                        <input type="range" id="speedRange" min="5" max="40" value="15">
+                    </div>
+                    <small>Afecta la duración del punto, raya y los espacios de silencio.</small>
+                </div>
+                <div class="control-group">
+                    <label for="freqRange">Tono: <span id="freqVal">650</span> Hz (Frecuencia)</label>
+                    <div class="range-container">
+                        <input type="range" id="freqRange" min="400" max="1000" step="50" value="650">
+                    </div>
+                    <small>Cambia la altura o sonido del pitido del telégrafo.</small>
+                </div>
+                <div class="control-group">
+                    <label for="volumeRange">Volumen: <span id="volumeVal">80</span>%</label>
+                    <div class="range-container">
+                        <input type="range" id="volumeRange" min="0" max="100" value="80">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveSettingsBtn">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-container">
+        <!-- Navegación de Pestañas -->
+        <nav class="nav-tabs" aria-label="Navegación principal">
+            <button class="tab-link active" data-tab="guide">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                Guía Interactiva
+            </button>
+            <button class="tab-link" data-tab="academy">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+                </svg>
+                Academia
+            </button>
+            <button class="tab-link" data-tab="telegraph">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="M6 8h4m-4 4h8M6 16h12"/>
+                </svg>
+                Manipulador (Teclado)
+            </button>
+            <button class="tab-link" data-tab="translator">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m5 8 6 6 6-6"/>
+                    <path d="m4 14 6 6 8-8"/>
+                </svg>
+                Traductor
+            </button>
+        </nav>
+
+        <!-- Contenido de Pestañas -->
+        
+        <!-- Pestaña 1: Guía Interactiva -->
+        <section id="guide" class="tab-panel active">
+            <div class="panel-header">
+                <h2>Diccionario de Código Morse</h2>
+                <p>Haz clic en cualquier letra o número para escuchar su sonido Morse y ver su composición.</p>
+            </div>
+            
+            <div class="guide-filters">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="letters">Letras (A-Z)</button>
+                <button class="filter-btn" data-filter="numbers">Números (0-9)</button>
+                <button class="filter-btn" data-filter="punctuation">Especiales</button>
+            </div>
+
+            <div class="grid-dictionary" id="dictionaryGrid">
+                <!-- Se poblará dinámicamente con JavaScript -->
+            </div>
+        </section>
+
+        <!-- Pestaña 2: Academia -->
+        <section id="academy" class="tab-panel">
+            <!-- Pantalla Inicial de Selección de Nivel -->
+            <div id="academySetup" class="academy-setup-card">
+                <div class="setup-header">
+                    <h2>Academia de Código Morse</h2>
+                    <p>Entrena tu mente para descifrar Morse a través de retos interactivos y progresivos.</p>
+                </div>
+                
+                <div class="setup-options">
+                    <div class="form-group">
+                        <label for="levelSelect">Selecciona tu Nivel:</label>
+                        <select id="levelSelect">
+                            <option value="0">Nivel 1: Letras Básicas (E, T, I, M)</option>
+                            <option value="1">Nivel 2: Letras Frecuentes (A, N, S, O)</option>
+                            <option value="2">Nivel 3: Consonantes Cortas (D, R, U, K)</option>
+                            <option value="3">Nivel 4: Letras Medianas (G, W, H, B)</option>
+                            <option value="4">Nivel 5: Letras Complejas (C, L, F, P)</option>
+                            <option value="5">Nivel 6: Letras Raras (J, Q, V, X, Y, Z)</option>
+                            <option value="6">Nivel 7: Alfabeto Completo (A-Z)</option>
+                            <option value="7">Nivel 8: Números (0-9)</option>
+                            <option value="8">Nivel 9: Palabras Cortas</option>
+                            <option value="9">Nivel 10: Palabras Avanzadas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tipo de Ejercicio:</label>
+                        <div class="radio-cards">
+                            <label class="radio-card active">
+                                <input type="radio" name="practiceMode" value="listen" checked>
+                                <span class="radio-content">
+                                    <svg class="radio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9 18V5l12-2v13"/>
+                                        <circle cx="6" cy="18" r="3"/>
+                                        <circle cx="18" cy="16" r="3"/>
+                                    </svg>
+                                    <span class="title">Modo Escucha</span>
+                                    <span class="desc">Escucha el sonido Morse y escribe el texto correspondiente.</span>
+                                </span>
+                            </label>
+                            
+                            <label class="radio-card">
+                                <input type="radio" name="practiceMode" value="read">
+                                <span class="radio-content">
+                                    <svg class="radio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                                    </svg>
+                                    <span class="title">Modo Escritura</span>
+                                    <span class="desc">Mira la letra/palabra y teclea el código Morse correcto.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setup-actions">
+                    <button class="btn btn-primary btn-large btn-glow" id="startPracticeBtn">
+                        Comenzar Entrenamiento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Juego Activo -->
+            <div id="academyGame" class="academy-game-card hidden">
+                <div class="game-header">
+                    <button class="btn btn-secondary btn-small" id="exitPracticeBtn">
+                        &larr; Salir
+                    </button>
+                    <div class="level-indicator">
+                        <span id="gameLevelName">Nivel 1</span>
+                    </div>
+                    <div class="stats-tracker">
+                        <div class="stat-item">
+                            <span class="label">Puntos:</span>
+                            <span class="value" id="gamePoints">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Racha:</span>
+                            <span class="value accent-text" id="gameStreak">🔥 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="gameProgressBar" style="width: 0%;"></div>
+                </div>
+
+                <!-- Contenedor del Desafío -->
+                <div class="challenge-area">
+                    <!-- Escenario 1: Escucha (Se reproduce sonido) -->
+                    <div id="challengeListenArea" class="challenge-sub-area">
+                        <div class="sound-wave-container">
+                            <div class="sound-wave-bar"></div>
+                            <div class="sound-wave-bar"></div>
+                            <div class="sound-wave-bar"></div>
+                            <div class="sound-wave-bar"></div>
+                            <div class="sound-wave-bar"></div>
+                            <button class="btn-play-challenge" id="replayChallengeBtn" title="Escuchar de nuevo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="challenge-instruction">Escucha con atención y escribe el carácter o palabra.</p>
+                    </div>
+
+                    <!-- Escenario 2: Lectura (Se muestra texto) -->
+                    <div id="challengeReadArea" class="challenge-sub-area hidden">
+                        <div class="challenge-character-display" id="challengeWord">A</div>
+                        <p class="challenge-instruction">Ingresa el código Morse correcto para esta letra.</p>
+                    </div>
+                    
+                    <!-- Campo de Respuesta -->
+                    <div class="answer-area">
+                        <!-- Entrada para modo Escucha (Texto normal) -->
+                        <div id="textAnswerContainer">
+                            <input type="text" id="textAnswerInput" autocomplete="off" placeholder="Escribe tu respuesta aquí..." autofocus>
+                        </div>
+
+                        <!-- Entrada para modo Escritura (Teclado Morse) -->
+                        <div id="morseAnswerContainer" class="hidden">
+                            <div class="morse-input-preview" id="morseInputPreview"></div>
+                            <div class="morse-keypad">
+                                <button class="btn-morse-key" id="btnMorseDot" data-type=".">
+                                    <span class="dot"></span>
+                                    <span class="key-label">Punto (.)</span>
+                                </button>
+                                <button class="btn-morse-key" id="btnMorseDash" data-type="-">
+                                    <span class="dash"></span>
+                                    <span class="key-label">Raya (-)</span>
+                                </button>
+                                <button class="btn-morse-key btn-secondary" id="btnMorseSpace" data-type=" ">
+                                    <span class="space-symbol">&#9251;</span>
+                                    <span class="key-label">Espacio</span>
+                                </button>
+                                <button class="btn-morse-key btn-danger" id="btnMorseBackspace">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20">
+                                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM18 9l-6 6M12 9l6 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="feedback-msg" id="feedbackMessage"></div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-large" id="submitAnswerBtn">Validar Respuesta</button>
+                            <button class="btn btn-success btn-large hidden" id="nextChallengeBtn">Siguiente &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pantalla de Resultados Finales del Nivel -->
+            <div id="academyResults" class="academy-results-card hidden">
+                <div class="results-header">
+                    <div class="trophy-container">
+                        🏆
+                    </div>
+                    <h2>¡Nivel Completado!</h2>
+                    <p id="resultsSummary">Has finalizado el entrenamiento con excelentes resultados.</p>
+                </div>
+                
+                <div class="results-stats">
+                    <div class="result-stat-box">
+                        <span class="val" id="resultsAccuracy">100%</span>
+                        <span class="lbl">Precisión</span>
+                    </div>
+                    <div class="result-stat-box">
+                        <span class="val" id="resultsPoints">+150</span>
+                        <span class="lbl">Puntos ganados</span>
+                    </div>
+                </div>
+
+                <div class="results-actions">
+                    <button class="btn btn-primary btn-large" id="resultsRetryBtn">Repetir Nivel</button>
+                    <button class="btn btn-success btn-large" id="resultsNextLevelBtn">Siguiente Nivel &rarr;</button>
+                    <button class="btn btn-secondary btn-large" id="resultsSetupBtn">Ir al Menú</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pestaña 3: Manipulador de Telégrafo -->
+        <section id="telegraph" class="tab-panel">
+            <div class="panel-header">
+                <h2>Manipulador de Telégrafo</h2>
+                <p>Simula una clave telegráfica manual. Haz clic y mantén presionado el botón grande, o usa la **Barra Espaciadora** en tu teclado. La duración del toque define si es punto o raya.</p>
+            </div>
+
+            <div class="telegraph-layout">
+                <!-- Visualizador del Telégrafo y el Teclado -->
+                <div class="telegraph-interactive">
+                    <div class="telegraph-status" id="telegraphStatus">ESPERANDO SEÑAL</div>
+                    
+                    <!-- Botón Clave Telegráfica -->
+                    <div class="key-wrapper">
+                        <button class="telegraph-key-btn" id="telegraphKey">
+                            <span class="key-knob"></span>
+                            <span class="key-arm"></span>
+                            <span class="key-base"></span>
+                        </button>
+                    </div>
+
+                    <div class="telegraph-hint">
+                        <span>Pulsación corta (punto): &lt; 150ms</span>
+                        <span>Pulsación larga (raya): &ge; 150ms</span>
+                    </div>
+                </div>
+
+                <!-- Pantalla de Salida de Decodificación -->
+                <div class="telegraph-output-panel">
+                    <div class="output-header">
+                        <h3>Traducción en Tiempo Real</h3>
+                        <button class="btn btn-secondary btn-small" id="clearTelegraphBtn">Limpiar Todo</button>
+                    </div>
+                    
+                    <div class="output-boxes">
+                        <div class="output-group">
+                            <label>Código Morse Detectado:</label>
+                            <div class="telegraph-code-stream monospace" id="telegraphMorseStream"></div>
+                        </div>
+                        <div class="output-group">
+                            <label>Texto Traducido:</label>
+                            <div class="telegraph-text-stream" id="telegraphTextStream"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pestaña 4: Traductor -->
+        <section id="translator" class="tab-panel">
+            <div class="panel-header">
+                <h2>Traductor Bidireccional de Código Morse</h2>
+                <p>Escribe en texto normal o código Morse para traducir instantáneamente.</p>
+            </div>
+
+            <div class="translator-grid">
+                <!-- Caja de Texto Normal -->
+                <div class="translator-card">
+                    <div class="card-title">
+                        <h3>Texto Normal</h3>
+                        <div class="card-actions">
+                            <button class="icon-btn" id="clearTextBtn" title="Limpiar texto">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                            <button class="icon-btn" id="copyTextBtn" title="Copiar texto">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="textInput" placeholder="Escribe el texto aquí para traducirlo a Morse..."></textarea>
+                </div>
+
+                <!-- Caja de Código Morse -->
+                <div class="translator-card">
+                    <div class="card-title">
+                        <h3>Código Morse</h3>
+                        <div class="card-actions">
+                            <button class="icon-btn" id="playMorseBtn" title="Reproducir sonido Morse">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </button>
+                            <button class="icon-btn hidden" id="stopMorseBtn" title="Detener reproducción">
+                                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                            </button>
+                            <button class="icon-btn" id="clearMorseBtn" title="Limpiar código Morse">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                            <button class="icon-btn" id="copyMorseBtn" title="Copiar código Morse">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="morseInput" class="monospace" placeholder="Escribe código Morse usando '.' para puntos, '-' para rayas y espacios entre letras..."></textarea>
+                </div>
+            </div>
+            
+            <div class="translator-instructions">
+                <p>💡 <strong>Tip:</strong> Separa las letras con un espacio. Separa las palabras completas con tres espacios (o una diagonal '/').</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 MorseCode Master. Creado para ser un recurso educativo libre. ¡Aprende y transmite!</p>
+    </footer>
+
+    <!-- Lógica de la Aplicación -->
+    <script src="app.js"></script>
+</body>
+</html>
